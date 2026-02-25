@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="https://www.thymeleaf.org/extras/spring-security" lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${title.name} + ' — Netflix Clone'">Title</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #141414;
+            color: #e5e5e5;
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            gap: 40px;
+            padding: 0 4%;
+            height: 68px;
+            background: rgba(20, 20, 20, 0.95);
+            backdrop-filter: blur(12px);
+        }
+
+        .navbar-brand {
+            font-size: 1.85rem;
+            font-weight: 800;
+            color: #e50914;
+        }
+
+        .navbar a.link {
+            color: #b3b3b3;
+            font-size: 0.9rem;
+        }
+
+        .navbar a.link:hover {
+            color: #fff;
+        }
+
+        .backdrop {
+            height: 65vh;
+            min-height: 400px;
+            background-size: cover;
+            background-position: center;
+            position: relative;
+        }
+
+        .backdrop::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(0deg, #141414 0%, rgba(20, 20, 20, 0.5) 50%, rgba(20, 20, 20, 0.3) 100%);
+        }
+
+        .detail-content {
+            max-width: 1100px;
+            margin: -120px auto 0;
+            padding: 0 4% 80px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .detail-header {
+            display: flex;
+            gap: 40px;
+            margin-bottom: 40px;
+        }
+
+        .detail-poster {
+            flex: 0 0 260px;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 8px 40px rgba(0, 0, 0, 0.5);
+        }
+
+        .detail-poster img {
+            width: 100%;
+            display: block;
+        }
+
+        .detail-poster .no-poster {
+            width: 100%;
+            aspect-ratio: 2/3;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #666;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .detail-info {
+            flex: 1;
+            padding-top: 20px;
+        }
+
+        .detail-title {
+            font-size: 2.5rem;
+            font-weight: 800;
+            margin-bottom: 16px;
+        }
+
+        .detail-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .detail-meta span {
+            font-size: 0.9rem;
+            color: #999;
+            padding: 4px 10px;
+            border-radius: 4px;
+        }
+
+        .detail-meta .rating {
+            color: #46d369;
+            font-weight: 600;
+            background: rgba(70, 211, 105, 0.1);
+        }
+
+        .detail-meta .age {
+            border: 1px solid #666;
+        }
+
+        .detail-desc {
+            font-size: 1.05rem;
+            line-height: 1.65;
+            color: #ccc;
+            margin-bottom: 24px;
+        }
+
+        .detail-genres {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 24px;
+        }
+
+        .genre-tag {
+            background: rgba(255, 255, 255, 0.08);
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            color: #aaa;
+        }
+
+        .detail-buttons {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 32px;
+            border-radius: 4px;
+            font-size: 1rem;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-red {
+            background: #e50914;
+            color: #fff;
+        }
+
+        .btn-red:hover {
+            background: #f40612;
+        }
+
+        .btn-outline {
+            background: transparent;
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.4);
+        }
+
+        .btn-outline:hover {
+            border-color: #fff;
+        }
+
+        .section-title {
+            font-size: 1.4rem;
+            font-weight: 700;
+            margin: 40px 0 20px;
+        }
+
+        .persons-grid {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .person-card {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            padding: 16px 20px;
+            min-width: 160px;
+        }
+
+        .person-name {
+            font-weight: 600;
+            font-size: 0.95rem;
+            margin-bottom: 4px;
+        }
+
+        .person-role {
+            font-size: 0.8rem;
+            color: #888;
+        }
+
+        .episodes-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .episode-card {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.04);
+            border-radius: 6px;
+            padding: 16px 20px;
+            transition: background 0.2s;
+        }
+
+        .episode-card:hover {
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .ep-number {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: #555;
+            min-width: 40px;
+            text-align: center;
+        }
+
+        .ep-info {
+            flex: 1;
+        }
+
+        .ep-title {
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .ep-desc {
+            font-size: 0.85rem;
+            color: #888;
+        }
+
+        .ep-duration {
+            font-size: 0.8rem;
+            color: #666;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 16px;
+        }
+
+        .info-item label {
+            display: block;
+            font-size: 0.8rem;
+            color: #666;
+            margin-bottom: 4px;
+        }
+
+        .info-item span {
+            font-size: 0.95rem;
+        }
+
+        @media (max-width: 768px) {
+            .navbar { padding: 0 3%; gap: 16px; }
+            .navbar-brand { font-size: 1.4rem; }
+            .backdrop { height: 50vh; min-height: 300px; }
+            .detail-content { padding: 0 3% 60px; margin-top: -80px; }
+            .detail-header {
+                flex-direction: column;
+                align-items: center;
+                gap: 24px;
+            }
+            .detail-poster {
+                flex: 0 0 auto;
+                width: 200px;
+            }
+            .detail-title {
+                font-size: 1.8rem;
+                text-align: center;
+            }
+            .detail-meta { flex-wrap: wrap; justify-content: center; }
+            .detail-buttons { flex-direction: column; width: 100%; }
+            .btn { width: 100%; }
+        }
+
+        @media (max-width: 480px) {
+            .detail-title { font-size: 1.4rem; }
+            .detail-poster { width: 150px; }
+            .episodes-list { padding: 0; }
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav class="navbar">
+        <a href="/" class="navbar-brand">NETCLONE</a>
+        <a href="/" class="link">← Назад</a>
+        <a href="/profile" class="link" sec:authorize="isAuthenticated()">Профиль</a>
+    </nav>
+
+    <div class="backdrop" th:style="'background-image: url(' + (${title.backdropUrl} ?: '') + ')'"></div>
+
+    <div class="detail-content">
+        <div class="detail-header">
+            <div class="detail-poster">
+                <img th:if="${title.posterUrl != null}" th:src="${title.posterUrl}" th:alt="${title.name}"
+                    onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+                <div class="no-poster" style="display:none" th:text="${title.name}">Title</div>
+                <div class="no-poster" th:if="${title.posterUrl == null}" th:text="${title.name}">Title</div>
+            </div>
+            <div class="detail-info">
+                <h1 class="detail-title" th:text="${title.name}">Title</h1>
+                <div class="detail-meta">
+                    <span class="rating" th:text="'★ ' + ${title.rating}">★ 8.8</span>
+                    <span th:text="${title.year}">2010</span>
+                    <span class="age" th:text="${title.ageRating}">PG-13</span>
+                    <span th:if="${title.type.name() == 'FILM'}" th:text="${title.durationMinutes} + ' мин'">148
+                        мин</span>
+                    <span th:if="${title.type.name() == 'SERIES'}" th:text="${title.numberOfSeasons} + ' сезонов'">4
+                        сезона</span>
+                    <span th:text="${title.country}">США</span>
+                </div>
+                <div class="detail-genres">
+                    <span class="genre-tag" th:each="genre : ${title.genres}" th:text="${genre.name}">Genre</span>
+                </div>
+                <p class="detail-desc" th:text="${title.description}">Description</p>
+                <div class="detail-buttons">
+                    <button id="btn-add-mylist" class="btn btn-red" th:style="${inMyList} ? 'display:none' : ''"
+                        th:attr="data-title-id=${title.id}">+ Мой список</button>
+                    <button id="btn-remove-mylist" class="btn btn-outline" th:style="${!inMyList} ? 'display:none' : ''"
+                        th:attr="data-title-id=${title.id}">✓ В моём списке</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ADDITIONAL INFO -->
+        <div class="info-grid" style="margin-bottom: 32px;">
+            <div class="info-item" th:if="${title.viewCount != null}">
+                <label>Просмотры</label>
+                <span th:text="${#numbers.formatInteger(title.viewCount, 1, 'COMMA')}">1,000,000</span>
+            </div>
+            <div class="info-item" th:if="${!title.languages.isEmpty()}">
+                <label>Языки</label>
+                <span th:each="lang : ${title.languages}" th:text="${lang} + ' '">Language</span>
+            </div>
+            <div class="info-item" th:if="${title.popularityScore != null}">
+                <label>Популярность</label>
+                <span th:text="${title.popularityScore} + '/100'">95/100</span>
+            </div>
+        </div>
+
+        <!-- CAST -->
+        <div th:if="${!title.persons.isEmpty()}">
+            <h2 class="section-title">Съёмочная группа</h2>
+            <div class="persons-grid">
+                <div class="person-card" th:each="person : ${title.persons}">
+                    <div class="person-name" th:text="${person.name}">Name</div>
+                    <div class="person-role" th:text="${person.role}">ACTOR</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- EPISODES -->
+        <div th:if="${title.type.name() == 'SERIES' && !title.episodes.isEmpty()}">
+            <h2 class="section-title">Эпизоды</h2>
+            <div class="episodes-list">
+                <div class="episode-card" th:each="ep : ${title.episodes}">
+                    <div class="ep-number" th:text="${ep.episodeNumber}">1</div>
+                    <div class="ep-info">
+                        <div class="ep-title"
+                            th:text="'S' + ${ep.seasonNumber} + 'E' + ${ep.episodeNumber} + ' — ' + ${ep.name}">Episode
+                        </div>
+                        <div class="ep-desc" th:text="${ep.description}">Description</div>
+                    </div>
+                    <div class="ep-duration" th:if="${ep.durationMinutes != null}"
+                        th:text="${ep.durationMinutes} + ' мин'">50 мин</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast" class="toast" style="position:fixed;bottom:24px;left:50%;transform:translateX(-50%);padding:12px 24px;background:#46d369;color:#fff;border-radius:6px;font-weight:600;z-index:9999;opacity:0;transition:opacity .3s"></div>
+    <script>
+        const titleId = document.querySelector('[data-title-id]')?.getAttribute('data-title-id');
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            t.textContent = msg;
+            t.style.opacity = '1';
+            setTimeout(() => { t.style.opacity = '0'; }, 2500);
+        }
+        document.getElementById('btn-add-mylist')?.addEventListener('click', function() {
+            fetch('/api/my-list/' + this.getAttribute('data-title-id'), { method: 'POST' })
+                .then(r => r.json())
+                .then(data => {
+                    if (data.status === 'added') {
+                        document.getElementById('btn-add-mylist').style.display = 'none';
+                        document.getElementById('btn-remove-mylist').style.display = 'inline-flex';
+                        showToast('Добавлено в мой список!');
+                    } else showToast('Уже в списке!');
+                })
+                .catch(() => showToast('Ошибка'));
+        });
+        document.getElementById('btn-remove-mylist')?.addEventListener('click', function() {
+            fetch('/api/my-list/' + this.getAttribute('data-title-id'), { method: 'DELETE' })
+                .then(r => r.json())
+                .then(() => {
+                    document.getElementById('btn-remove-mylist').style.display = 'none';
+                    document.getElementById('btn-add-mylist').style.display = 'inline-flex';
+                    showToast('Удалено из списка');
+                })
+                .catch(() => showToast('Ошибка'));
+        });
+    </script>
+</body>
+
+</html>

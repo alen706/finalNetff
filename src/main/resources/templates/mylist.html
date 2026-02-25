@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="https://www.thymeleaf.org/extras/spring-security" lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Мой список — Netflix Clone</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #141414;
+            color: #e5e5e5;
+            min-height: 100vh;
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            gap: 40px;
+            padding: 0 4%;
+            height: 68px;
+            background: rgba(20, 20, 20, 0.95);
+            backdrop-filter: blur(12px);
+        }
+
+        .navbar-brand {
+            font-size: 1.85rem;
+            font-weight: 800;
+            color: #e50914;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 24px;
+        }
+
+        .nav-links a {
+            color: #b3b3b3;
+            font-size: 0.9rem;
+        }
+
+        .nav-links a:hover,
+        .nav-links a.active {
+            color: #fff;
+        }
+
+        .mylist-page {
+            padding: 100px 4% 80px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .page-title {
+            font-size: 2.2rem;
+            font-weight: 800;
+            margin-bottom: 32px;
+        }
+
+        .mylist-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 16px;
+        }
+
+        .card {
+            border-radius: 6px;
+            overflow: hidden;
+            position: relative;
+            cursor: pointer;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .card:hover {
+            transform: scale(1.05);
+            box-shadow: 0 8px 40px rgba(0, 0, 0, 0.6);
+        }
+
+        .card img {
+            width: 100%;
+            aspect-ratio: 2/3;
+            object-fit: cover;
+            display: block;
+            background: #2a2a2a;
+        }
+
+        .card-body {
+            padding: 12px;
+        }
+
+        .card-title {
+            font-weight: 600;
+            font-size: 0.95rem;
+            margin-bottom: 4px;
+        }
+
+        .card-info {
+            font-size: 0.8rem;
+            color: #888;
+        }
+
+        .card .rating {
+            color: #46d369;
+            font-weight: 600;
+        }
+
+        .remove-btn {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            background: rgba(0, 0, 0, 0.7);
+            color: #fff;
+            border: none;
+            border-radius: 50%;
+            width: 32px;
+            height: 32px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: background 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .remove-btn:hover {
+            background: #e50914;
+        }
+
+        .no-poster {
+            width: 100%;
+            aspect-ratio: 2/3;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            font-weight: 600;
+            color: #666;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 80px 0;
+            color: #666;
+        }
+
+        .empty h2 {
+            font-size: 1.5rem;
+            margin-bottom: 12px;
+            color: #999;
+        }
+
+        .empty p {
+            margin-bottom: 24px;
+        }
+
+        .btn-red {
+            display: inline-block;
+            padding: 12px 32px;
+            background: #e50914;
+            color: #fff;
+            border-radius: 4px;
+            font-weight: 600;
+            transition: background 0.2s;
+        }
+
+        .btn-red:hover {
+            background: #f40612;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 12px 24px;
+            background: #46d369;
+            color: #fff;
+            border-radius: 6px;
+            font-weight: 600;
+            z-index: 9999;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        .toast.show { opacity: 1; }
+        .toast.error { background: #e50914; }
+
+        @media (max-width: 768px) {
+            .navbar { padding: 0 3%; gap: 16px; }
+            .navbar-brand { font-size: 1.4rem; }
+            .nav-links { gap: 12px; font-size: 0.85rem; }
+            .mylist-page { padding: 80px 3% 60px; }
+            .page-title { font-size: 1.6rem; }
+            .mylist-grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; }
+            .card-title { font-size: 0.85rem; }
+            .card-info { font-size: 0.75rem; }
+        }
+
+        @media (max-width: 480px) {
+            .mylist-grid { grid-template-columns: repeat(2, 1fr); }
+            .nav-links { display: none; }
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav class="navbar">
+        <a href="/" class="navbar-brand">NETCLONE</a>
+        <div class="nav-links">
+            <a href="/">Главная</a>
+            <a href="/films">Фильмы</a>
+            <a href="/series">Сериалы</a>
+            <a href="/my-list" class="active">Мой список</a>
+            <a href="/profile" sec:authorize="isAuthenticated()">Профиль</a>
+        </div>
+    </nav>
+
+    <div class="mylist-page">
+        <h1 class="page-title">Мой список</h1>
+
+        <div th:if="${!items.isEmpty()}" class="mylist-grid" id="mylist-grid">
+            <div th:each="item : ${items}" class="card" th:attr="data-title-id=${item.title.id}">
+                <button class="remove-btn" type="button" th:attr="data-title-id=${item.title.id}">✕</button>
+                <a th:href="'/title/' + ${item.title.id}">
+                    <img th:if="${item.title.posterUrl != null}" th:src="${item.title.posterUrl}"
+                        th:alt="${item.title.name}"
+                        onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+                    <div class="no-poster" style="display:none" th:text="${item.title.name}">Title</div>
+                    <div class="no-poster" th:if="${item.title.posterUrl == null}" th:text="${item.title.name}">Title
+                    </div>
+                    <div class="card-body">
+                        <div class="card-title" th:text="${item.title.name}">Title</div>
+                        <div class="card-info">
+                            <span class="rating" th:text="'★ ' + ${item.title.rating}">★ 8.8</span>
+                            <span th:text="' • ' + ${item.title.year}"> • 2010</span>
+                        </div>
+                    </div>
+                </a>
+            </div>
+        </div>
+
+        <div class="empty" id="empty-state" th:style="${!items.isEmpty()} ? 'display: none' : ''">
+            <h2>Ваш список пуст</h2>
+            <p>Добавляйте фильмы и сериалы, которые хотите посмотреть</p>
+            <a href="/" class="btn-red">Перейти к каталогу</a>
+        </div>
+    </div>
+
+    <div id="toast" class="toast" role="status"></div>
+    <script>
+        document.querySelectorAll('.remove-btn').forEach(btn => {
+            btn.addEventListener('click', function(e) {
+                e.preventDefault();
+                const titleId = this.getAttribute('data-title-id');
+                removeFromList(titleId);
+            });
+        });
+        function showToast(msg, isError) {
+            const t = document.getElementById('toast');
+            t.textContent = msg;
+            t.classList.toggle('error', !!isError);
+            t.classList.add('show');
+            setTimeout(() => t.classList.remove('show'), 2500);
+        }
+        function removeFromList(titleId) {
+            fetch('/api/my-list/' + titleId, { method: 'DELETE' })
+                .then(r => r.json())
+                .then(data => {
+                    const card = document.querySelector('.card[data-title-id="' + titleId + '"]');
+                    if (card) {
+                        card.style.opacity = '0';
+                        card.style.transform = 'scale(0.9)';
+                        card.style.transition = 'opacity 0.3s, transform 0.3s';
+                        setTimeout(() => {
+                            card.remove();
+                            const grid = document.getElementById('mylist-grid');
+                            if (grid && grid.children.length === 0) {
+                                grid.style.display = 'none';
+                                document.getElementById('empty-state').style.display = 'block';
+                            }
+                        }, 300);
+                    }
+                    showToast('Удалено из списка');
+                })
+                .catch(() => showToast('Ошибка при удалении', true));
+        }
+    </script>
+</body>
+
+</html>

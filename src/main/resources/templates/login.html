@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Вход — Netflix Clone</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: radial-gradient(circle at top, #221f1f 0, #000 55%);
+            color: #e5e5e5;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .auth-container {
+            width: 100%;
+            max-width: 420px;
+            padding: 32px 24px;
+        }
+        .logo {
+            font-size: 2rem;
+            font-weight: 800;
+            color: #e50914;
+            letter-spacing: -1px;
+            margin-bottom: 24px;
+            text-align: center;
+        }
+        .card {
+            background: rgba(0,0,0,0.8);
+            border-radius: 8px;
+            padding: 32px 28px 28px;
+            box-shadow: 0 0 40px rgba(0,0,0,0.6);
+        }
+        .card h1 {
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+        }
+        .field {
+            margin-bottom: 16px;
+        }
+        .field label {
+            display: block;
+            font-size: 0.85rem;
+            margin-bottom: 6px;
+            color: #b3b3b3;
+        }
+        .field input {
+            width: 100%;
+            padding: 10px 12px;
+            border-radius: 4px;
+            border: 1px solid #404040;
+            background: #333;
+            color: #fff;
+            font-size: 0.95rem;
+        }
+        .field input:focus {
+            outline: none;
+            border-color: #e50914;
+            box-shadow: 0 0 0 1px rgba(229,9,20,0.5);
+        }
+        .btn-primary {
+            width: 100%;
+            margin-top: 8px;
+            background: #e50914;
+            color: #fff;
+            border: none;
+            padding: 10px 0;
+            border-radius: 4px;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .btn-primary:hover {
+            background: #f40612;
+        }
+        .helper-text {
+            margin-top: 16px;
+            font-size: 0.85rem;
+            color: #b3b3b3;
+        }
+        .helper-text a {
+            color: #fff;
+            font-weight: 500;
+        }
+        .message {
+            font-size: 0.85rem;
+            margin-bottom: 12px;
+            padding: 8px 10px;
+            border-radius: 4px;
+        }
+        .message-error {
+            background: rgba(229,9,20,0.12);
+            color: #ff8080;
+            border: 1px solid rgba(229,9,20,0.4);
+        }
+        .message-success {
+            background: rgba(70,211,105,0.08);
+            color: #7cf29b;
+            border: 1px solid rgba(70,211,105,0.4);
+        }
+    </style>
+</head>
+<body>
+<div class="auth-container">
+    <div class="logo">NETCLONE</div>
+    <div class="card">
+        <h1>Вход</h1>
+
+        <div th:if="${param.error}" class="message message-error">
+            Неверное имя пользователя или пароль.
+        </div>
+        <div th:if="${param.logout}" class="message message-success">
+            Вы вышли из системы.
+        </div>
+        <div th:if="${param.registered}" class="message message-success">
+            Регистрация прошла успешно. Теперь вы можете войти.
+        </div>
+
+        <form th:action="@{/login}" method="post">
+            <div class="field">
+                <label for="username">Имя пользователя</label>
+                <input type="text" id="username" name="username" autocomplete="username" required>
+            </div>
+            <div class="field">
+                <label for="password">Пароль</label>
+                <input type="password" id="password" name="password" autocomplete="current-password" required>
+            </div>
+            <button type="submit" class="btn-primary">Войти</button>
+        </form>
+
+        <p class="helper-text">
+            <a th:href="@{/forgot-password}">Забыли пароль?</a>
+        </p>
+        <p class="helper-text">
+            Нет аккаунта?
+            <a th:href="@{/register}">Зарегистрироваться</a>
+        </p>
+    </div>
+</div>
+</body>
+</html>
+

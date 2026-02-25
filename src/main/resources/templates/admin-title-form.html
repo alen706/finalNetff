@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${mode == 'create' ? 'Новый тайтл' : 'Редактирование тайтла'}">Тайтл</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #141414;
+            color: #e5e5e5;
+            min-height: 100vh;
+        }
+        a { color: inherit; text-decoration: none; }
+        .navbar {
+            position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 0 4%; height: 64px;
+            background: rgba(20,20,20,0.95); backdrop-filter: blur(12px);
+        }
+        .navbar-brand { font-size: 1.5rem; font-weight: 800; color: #e50914; }
+        .navbar-links { display: flex; gap: 16px; font-size: 0.9rem; }
+        .navbar-links a { color: #b3b3b3; }
+        .navbar-links a:hover { color: #fff; }
+        .page {
+            padding: 80px 4% 40px;
+            max-width: 960px;
+            margin: 0 auto;
+        }
+        .page-title { font-size: 1.6rem; font-weight: 700; margin-bottom: 20px; }
+        form {
+            background: #181818;
+            padding: 24px 20px;
+            border-radius: 8px;
+            box-shadow: 0 0 30px rgba(0,0,0,0.6);
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit,minmax(220px,1fr));
+            gap: 16px 20px;
+        }
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            font-size: 0.85rem;
+        }
+        .field label { color: #b3b3b3; }
+        .field input,
+        .field select,
+        .field textarea {
+            padding: 8px 10px;
+            border-radius: 4px;
+            border: 1px solid #404040;
+            background: #262626;
+            color: #fff;
+            font-size: 0.9rem;
+            font-family: inherit;
+        }
+        .field textarea { resize: vertical; min-height: 70px; }
+        .field input:focus,
+        .field select:focus,
+        .field textarea:focus {
+            outline: none;
+            border-color: #e50914;
+            box-shadow: 0 0 0 1px rgba(229,9,20,0.4);
+        }
+        .checkbox-row {
+            display: flex; align-items: center; gap: 8px;
+            margin-top: 4px; font-size: 0.85rem;
+        }
+        .checkbox-row input { width: auto; }
+        .genres-box {
+            max-height: 140px;
+            overflow-y: auto;
+            padding: 8px;
+            border-radius: 4px;
+            border: 1px solid #404040;
+            background: #262626;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px 12px;
+            font-size: 0.82rem;
+        }
+        .genre-item label { cursor: pointer; }
+        .form-actions {
+            margin-top: 20px;
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+        }
+        .btn {
+            display: inline-flex; align-items: center; justify-content: center;
+            padding: 8px 18px; border-radius: 4px;
+            font-size: 0.9rem; border: none; cursor: pointer;
+        }
+        .btn-primary { background: #e50914; color: #fff; }
+        .btn-primary:hover { background: #f40612; }
+        .btn-secondary { background: transparent; color: #e5e5e5; border: 1px solid #555; }
+        .btn-secondary:hover { border-color: #fff; }
+        .hint { font-size: 0.75rem; color: #777; }
+        .field input:invalid:not(:placeholder-shown),
+        .field textarea:invalid:not(:placeholder-shown) {
+            border-color: #e50914;
+        }
+        .field input:valid:not(:placeholder-shown),
+        .field textarea:valid:not(:placeholder-shown) {
+            border-color: #46d369;
+        }
+        @media (max-width: 768px) {
+            .navbar { padding: 0 3%; gap: 12px; }
+            .navbar-brand { font-size: 1.3rem; }
+            .page { padding: 70px 3% 30px; }
+            .card { padding: 24px; }
+            .form-row { flex-direction: column; }
+        }
+        @media (max-width: 480px) {
+            .page { padding: 60px 3% 20px; }
+            .card h1 { font-size: 1.3rem; }
+        }
+    </style>
+</head>
+<body>
+<nav class="navbar">
+    <div style="display:flex;align-items:center;gap:24px;">
+        <a href="/" class="navbar-brand">NETCLONE</a>
+        <div class="navbar-links">
+            <a href="/admin/titles">← К списку тайтлов</a>
+        </div>
+    </div>
+</nav>
+
+<main class="page">
+    <h1 class="page-title" th:text="${mode == 'create' ? 'Новый тайтл' : 'Редактирование тайтла'}">Тайтл</h1>
+
+    <form th:action="${mode == 'create' ? '/admin/titles' : '/admin/titles/' + form.id}" method="post" th:object="${form}">
+        <div class="grid">
+            <div class="field">
+                <label for="name">Название</label>
+                <input id="name" th:field="*{name}" required>
+            </div>
+            <div class="field">
+                <label for="type">Тип</label>
+                <select id="type" th:field="*{type}">
+                    <option th:each="t : ${types}" th:value="${t}" th:text="${t.name()}">FILM</option>
+                </select>
+            </div>
+            <div class="field">
+                <label for="year">Год</label>
+                <input id="year" type="number" th:field="*{year}">
+            </div>
+            <div class="field">
+                <label for="rating">Рейтинг (0–10)</label>
+                <input id="rating" type="number" step="0.1" min="0" max="10" th:field="*{rating}">
+            </div>
+            <div class="field">
+                <label for="popularityScore">Популярность (score)</label>
+                <input id="popularityScore" type="number" min="0" th:field="*{popularityScore}">
+            </div>
+            <div class="field">
+                <label for="ageRating">Возрастной рейтинг</label>
+                <input id="ageRating" th:field="*{ageRating}">
+            </div>
+            <div class="field">
+                <label for="country">Страна</label>
+                <input id="country" th:field="*{country}">
+            </div>
+            <div class="field">
+                <label for="durationMinutes">Длительность (мин)</label>
+                <input id="durationMinutes" type="number" min="0" th:field="*{durationMinutes}">
+                <span class="hint">Для фильмов</span>
+            </div>
+            <div class="field">
+                <label for="numberOfSeasons">Кол-во сезонов</label>
+                <input id="numberOfSeasons" type="number" min="0" th:field="*{numberOfSeasons}">
+                <span class="hint">Для сериалов</span>
+            </div>
+            <div class="field">
+                <label for="posterUrl">Poster URL</label>
+                <input id="posterUrl" th:field="*{posterUrl}">
+            </div>
+            <div class="field">
+                <label for="backdropUrl">Backdrop URL</label>
+                <input id="backdropUrl" th:field="*{backdropUrl}">
+            </div>
+        </div>
+
+        <div style="margin-top:18px;" class="grid">
+            <div class="field">
+                <label for="shortDescription">Краткое описание</label>
+                <textarea id="shortDescription" th:field="*{shortDescription}" rows="2"></textarea>
+            </div>
+            <div class="field">
+                <label for="description">Полное описание</label>
+                <textarea id="description" th:field="*{description}" rows="3"></textarea>
+            </div>
+        </div>
+
+        <div style="margin-top:18px;" class="grid">
+            <div class="field">
+                <label>Жанры</label>
+                <div class="genres-box">
+                    <div class="genre-item" th:each="g : ${genres}">
+                        <label>
+                            <input type="checkbox" th:value="${g.id}" th:field="*{genreIds}">
+                            <span th:text="${g.name}">Жанр</span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+            <div class="field">
+                <label>Флаги</label>
+                <div class="checkbox-row">
+                    <input id="isFeatured" type="checkbox" th:field="*{isFeatured}">
+                    <label for="isFeatured">Показывать как главный (hero)</label>
+                </div>
+                <div class="checkbox-row">
+                    <input id="isTop10" type="checkbox" th:field="*{isTop10}">
+                    <label for="isTop10">Включить в Top 10</label>
+                </div>
+            </div>
+        </div>
+
+        <div class="form-actions">
+            <a href="/admin/titles" class="btn btn-secondary">Отмена</a>
+            <button type="submit" class="btn btn-primary"
+                    th:text="${mode == 'create' ? 'Создать' : 'Сохранить изменения'}">Сохранить</button>
+        </div>
+    </form>
+</main>
+</body>
+</html>
+

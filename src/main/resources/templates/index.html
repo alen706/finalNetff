@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="https://www.thymeleaf.org/extras/spring-security"
+      lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Netflix Clone</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: #141414;
+            color: #e5e5e5;
+            overflow-x: hidden;
+        }
+        a { color: inherit; text-decoration: none; }
+
+        /* ===== NAVBAR ===== */
+        .navbar {
+            position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 0 4%;
+            height: 68px;
+            background: linear-gradient(180deg, rgba(0,0,0,0.85) 0%, transparent 100%);
+            transition: background 0.3s;
+        }
+        .navbar.scrolled { background: rgba(20,20,20,0.98); backdrop-filter: blur(12px); }
+        .navbar-brand {
+            font-size: 1.85rem; font-weight: 800;
+            color: #e50914; letter-spacing: -1px;
+        }
+        .navbar-links { display: flex; gap: 24px; align-items: center; }
+        .navbar-links a {
+            font-size: 0.9rem; font-weight: 400;
+            color: #b3b3b3; transition: color 0.2s;
+        }
+        .navbar-links a:hover, .navbar-links a.active { color: #fff; }
+
+        .nav-right { display: flex; align-items: center; gap: 20px; }
+        .search-box {
+            display: flex; align-items: center;
+            background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.15);
+            border-radius: 4px; padding: 4px 12px;
+            transition: background 0.3s, border-color 0.3s;
+        }
+        .search-box:focus-within {
+            background: rgba(0,0,0,0.7); border-color: #fff;
+        }
+        .search-box input {
+            background: none; border: none; color: #fff;
+            font-size: 0.85rem; padding: 6px 8px; width: 160px;
+            outline: none;
+        }
+        .search-box input::placeholder { color: #888; }
+        .search-icon { color: #fff; font-size: 1rem; }
+
+        /* ===== HERO ===== */
+        .hero {
+            position: relative; height: 85vh; min-height: 550px;
+            display: flex; align-items: flex-end;
+            padding: 0 4% 8%;
+            background-size: cover; background-position: center top;
+        }
+        .hero::after {
+            content: ''; position: absolute; inset: 0;
+            background: linear-gradient(0deg, #141414 0%, rgba(20,20,20,0.6) 40%, rgba(20,20,20,0.2) 65%, rgba(20,20,20,0.4) 100%);
+        }
+        .hero-content { position: relative; z-index: 2; max-width: 600px; }
+        .hero-title {
+            font-size: 3.2rem; font-weight: 800; line-height: 1.1;
+            margin-bottom: 16px; text-shadow: 2px 2px 8px rgba(0,0,0,0.7);
+        }
+        .hero-desc {
+            font-size: 1.1rem; line-height: 1.5; color: #ccc;
+            margin-bottom: 24px; text-shadow: 1px 1px 4px rgba(0,0,0,0.7);
+        }
+        .hero-meta { display: flex; gap: 12px; align-items: center; margin-bottom: 20px; }
+        .hero-meta span {
+            font-size: 0.85rem; color: #999;
+            padding: 3px 8px; border-radius: 3px;
+        }
+        .hero-meta .rating { color: #46d369; font-weight: 600; background: rgba(70,211,105,0.1); }
+        .hero-meta .age { border: 1px solid #666; }
+        .hero-buttons { display: flex; gap: 12px; }
+        .btn {
+            display: inline-flex; align-items: center; gap: 8px;
+            padding: 10px 28px; border-radius: 4px;
+            font-size: 1rem; font-weight: 600; border: none;
+            cursor: pointer; transition: all 0.2s;
+        }
+        .btn-white { background: #fff; color: #000; }
+        .btn-white:hover { background: rgba(255,255,255,0.8); }
+        .btn-gray { background: rgba(109,109,110,0.7); color: #fff; }
+        .btn-gray:hover { background: rgba(109,109,110,0.5); }
+        .btn-outline { background: transparent; color: #fff; border: 1px solid rgba(255,255,255,0.4); }
+        .btn-outline:hover { border-color: #fff; }
+        .btn-red { background: #e50914; color: #fff; }
+        .btn-red:hover { background: #f40612; }
+
+        /* ===== ROWS ===== */
+        .content-rows { padding: 0 4%; margin-top: -80px; position: relative; z-index: 5; }
+        .row-section { margin-bottom: 48px; }
+        .row-title {
+            font-size: 1.35rem; font-weight: 700; margin-bottom: 16px;
+            display: flex; align-items: center; gap: 8px;
+        }
+        .row-title .see-all {
+            font-size: 0.8rem; color: #54b9c5; font-weight: 500;
+            opacity: 0; transition: opacity 0.2s;
+        }
+        .row-section:hover .see-all { opacity: 1; }
+
+        .cards-row {
+            display: flex; gap: 8px; overflow-x: auto;
+            scroll-snap-type: x mandatory;
+            padding-bottom: 12px;
+            scrollbar-width: none;
+        }
+        .cards-row::-webkit-scrollbar { display: none; }
+
+        .card {
+            flex: 0 0 220px; scroll-snap-align: start;
+            border-radius: 6px; overflow: hidden;
+            position: relative; cursor: pointer;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        .card:hover {
+            transform: scale(1.08);
+            box-shadow: 0 8px 40px rgba(0,0,0,0.6);
+            z-index: 10;
+        }
+        .card img {
+            width: 100%; aspect-ratio: 2/3;
+            object-fit: cover; display: block;
+            background: #2a2a2a;
+        }
+        .card-overlay {
+            position: absolute; inset: 0;
+            background: linear-gradient(0deg, rgba(0,0,0,0.85) 0%, transparent 50%);
+            opacity: 0; transition: opacity 0.3s;
+            display: flex; flex-direction: column;
+            justify-content: flex-end; padding: 16px;
+        }
+        .card:hover .card-overlay { opacity: 1; }
+        .card-overlay .card-title { font-size: 0.95rem; font-weight: 600; margin-bottom: 4px; }
+        .card-overlay .card-info { font-size: 0.75rem; color: #999; }
+        .card-overlay .card-rating { color: #46d369; font-weight: 600; font-size: 0.8rem; }
+
+        /* Top 10 */
+        .top10-cards { gap: 30px; }
+        .top10-card {
+            flex: 0 0 220px; position: relative;
+            display: flex; align-items: flex-end;
+            scroll-snap-align: start;
+        }
+        .top10-number {
+            font-size: 9rem; font-weight: 800; line-height: 0.8;
+            color: transparent;
+            -webkit-text-stroke: 3px #505050;
+            position: absolute; left: -20px; bottom: 0;
+            z-index: 1; user-select: none;
+        }
+        .top10-card .card { margin-left: 50px; }
+
+        /* ===== FOOTER ===== */
+        .footer {
+            padding: 60px 4% 40px;
+            border-top: 1px solid #333;
+            color: #808080; font-size: 0.82rem;
+        }
+        .footer-links { display: flex; flex-wrap: wrap; gap: 16px 40px; margin-bottom: 24px; }
+        .footer-links a { color: #808080; transition: color 0.2s; text-decoration: underline; }
+        .footer-links a:hover { color: #e5e5e5; }
+        .footer-copy { color: #555; }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 768px) {
+            .hero { height: 70vh; padding-bottom: 15%; }
+            .hero-title { font-size: 2rem; }
+            .hero-desc { font-size: 0.9rem; }
+            .card { flex: 0 0 140px; }
+            .top10-card { flex: 0 0 160px; }
+            .top10-number { font-size: 6rem; }
+            .navbar-links { display: none; }
+        }
+
+        /* Placeholder for missing images */
+        .card img[src=""], .card img:not([src]) {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+        }
+        .no-poster {
+            width: 100%; aspect-ratio: 2/3;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.1rem; font-weight: 600; color: #666;
+            text-align: center; padding: 20px;
+        }
+    </style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar" id="navbar">
+    <div style="display:flex;align-items:center;gap:40px;">
+        <a href="/" class="navbar-brand">NETCLONE</a>
+        <div class="navbar-links">
+            <a href="/" class="active">Главная</a>
+            <a href="/films">Фильмы</a>
+            <a href="/series">Сериалы</a>
+            <a href="/my-list">Мой список</a>
+            <a href="/profile" sec:authorize="isAuthenticated()">Профиль</a>
+        </div>
+    </div>
+    <div class="nav-right">
+        <form class="search-box" action="/search" method="get">
+            <span class="search-icon">🔍</span>
+            <input type="text" name="q" placeholder="Поиск...">
+        </form>
+        <div style="display:flex;align-items:center;gap:12px;">
+            <div sec:authorize="hasRole('ADMIN')" style="margin-right:12px;">
+                <a href="/admin" class="btn btn-outline" style="padding:6px 12px;font-size:0.8rem;">Админка</a>
+            </div>
+            <div sec:authorize="isAnonymous()">
+                <a href="/login" style="font-size:0.9rem;color:#b3b3b3;margin-right:8px;">Войти</a>
+                <a href="/register" class="btn btn-red" style="padding:6px 14px;font-size:0.85rem;">Регистрация</a>
+            </div>
+            <div sec:authorize="isAuthenticated()" style="display:flex;align-items:center;gap:10px;">
+                <span style="font-size:0.9rem;color:#e5e5e5;" sec:authentication="name"></span>
+                <form th:action="@{/logout}" method="post">
+                    <button type="submit" class="btn btn-outline" style="padding:6px 14px;font-size:0.85rem;">Выйти</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero" th:if="${hero != null}"
+         th:style="'background-image: url(' + (${hero.backdropUrl} ?: '') + ')'">
+    <div class="hero-content">
+        <h1 class="hero-title" th:text="${hero.name}">Title</h1>
+        <div class="hero-meta">
+            <span class="rating" th:text="'★ ' + ${hero.rating}">★ 8.8</span>
+            <span th:text="${hero.year}">2010</span>
+            <span class="age" th:text="${hero.ageRating}">PG-13</span>
+            <span th:if="${hero.type.name() == 'FILM'}" th:text="${hero.durationMinutes} + ' мин'">148 мин</span>
+            <span th:if="${hero.type.name() == 'SERIES'}" th:text="${hero.numberOfSeasons} + ' сезонов'">4 сезона</span>
+        </div>
+        <p class="hero-desc" th:text="${hero.description}">Description</p>
+        <div class="hero-buttons">
+            <a th:href="'/title/' + ${hero.id}" class="btn btn-white">▶ Подробнее</a>
+            <button class="btn btn-gray" th:attr="onclick='addToList(' + ${hero.id} + ')'">+ Мой список</button>
+        </div>
+    </div>
+</section>
+
+<!-- CONTENT ROWS -->
+<div class="content-rows">
+
+    <!-- TOP 10 -->
+    <section class="row-section" th:if="${!top10.isEmpty()}">
+        <div class="row-title">🔥 Top 10 сегодня <span class="see-all">→</span></div>
+        <div class="cards-row top10-cards">
+            <div class="top10-card" th:each="title, iter : ${top10}">
+                <span class="top10-number" th:text="${iter.index + 1}">1</span>
+                <a th:href="'/title/' + ${title.id}" class="card">
+                    <img th:src="${title.posterUrl}" th:alt="${title.name}"
+                         onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+                    <div class="no-poster" style="display:none" th:text="${title.name}">Title</div>
+                    <div class="card-overlay">
+                        <div class="card-rating" th:text="'★ ' + ${title.rating}">★ 8.8</div>
+                        <div class="card-title" th:text="${title.name}">Title</div>
+                        <div class="card-info" th:text="${title.genresString}">Genre</div>
+                    </div>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- POPULAR -->
+    <section class="row-section" th:if="${!popular.isEmpty()}">
+        <div class="row-title">🎬 Популярное <span class="see-all">→</span></div>
+        <div class="cards-row">
+            <a th:each="title : ${popular}" th:href="'/title/' + ${title.id}" class="card">
+                <img th:src="${title.posterUrl}" th:alt="${title.name}"
+                     onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+                <div class="no-poster" style="display:none" th:text="${title.name}">Title</div>
+                <div class="card-overlay">
+                    <div class="card-rating" th:text="'★ ' + ${title.rating}">★ 8.8</div>
+                    <div class="card-title" th:text="${title.name}">Title</div>
+                    <div class="card-info" th:text="${title.year} + ' • ' + ${title.genresString}">2010 • Genre</div>
+                </div>
+            </a>
+        </div>
+    </section>
+
+    <!-- FILMS -->
+    <section class="row-section" th:if="${!films.isEmpty()}">
+        <div class="row-title">🎞️ Фильмы <span class="see-all"><a href="/films">Все →</a></span></div>
+        <div class="cards-row">
+            <a th:each="title : ${films}" th:href="'/title/' + ${title.id}" class="card">
+                <img th:src="${title.posterUrl}" th:alt="${title.name}"
+                     onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+                <div class="no-poster" style="display:none" th:text="${title.name}">Title</div>
+                <div class="card-overlay">
+                    <div class="card-rating" th:text="'★ ' + ${title.rating}">★ 8.8</div>
+                    <div class="card-title" th:text="${title.name}">Title</div>
+                    <div class="card-info" th:text="${title.durationMinutes} + ' мин'">148 мин</div>
+                </div>
+            </a>
+        </div>
+    </section>
+
+    <!-- SERIES -->
+    <section class="row-section" th:if="${!series.isEmpty()}">
+        <div class="row-title">📺 Сериалы <span class="see-all"><a href="/series">Все →</a></span></div>
+        <div class="cards-row">
+            <a th:each="title : ${series}" th:href="'/title/' + ${title.id}" class="card">
+                <img th:src="${title.posterUrl}" th:alt="${title.name}"
+                     onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+                <div class="no-poster" style="display:none" th:text="${title.name}">Title</div>
+                <div class="card-overlay">
+                    <div class="card-rating" th:text="'★ ' + ${title.rating}">★ 8.8</div>
+                    <div class="card-title" th:text="${title.name}">Title</div>
+                    <div class="card-info" th:text="${title.numberOfSeasons} + ' сезонов'">4 сезона</div>
+                </div>
+            </a>
+        </div>
+    </section>
+
+    <!-- LATEST -->
+    <section class="row-section" th:if="${!latest.isEmpty()}">
+        <div class="row-title">✨ Новинки <span class="see-all">→</span></div>
+        <div class="cards-row">
+            <a th:each="title : ${latest}" th:href="'/title/' + ${title.id}" class="card">
+                <img th:src="${title.posterUrl}" th:alt="${title.name}"
+                     onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+                <div class="no-poster" style="display:none" th:text="${title.name}">Title</div>
+                <div class="card-overlay">
+                    <div class="card-rating" th:text="'★ ' + ${title.rating}">★ 8.8</div>
+                    <div class="card-title" th:text="${title.name}">Title</div>
+                    <div class="card-info" th:text="${title.year}">2021</div>
+                </div>
+            </a>
+        </div>
+    </section>
+</div>
+
+<!-- FOOTER -->
+<footer class="footer">
+    <div class="footer-links">
+        <a href="#">Описание</a>
+        <a href="#">Центр помощи</a>
+        <a href="#">Условия использования</a>
+        <a href="#">Конфиденциальность</a>
+    </div>
+    <p class="footer-copy">© 2026 Netflix Clone. Учебный проект.</p>
+</footer>
+
+<script>
+    // Navbar scroll effect
+    window.addEventListener('scroll', () => {
+        document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 50);
+    });
+
+    // Add to my list - toast without reload
+    function showToast(msg) {
+        let t = document.getElementById('toast');
+        if (!t) {
+            t = document.createElement('div');
+            t.id = 'toast';
+            t.style.cssText = 'position:fixed;bottom:24px;left:50%;transform:translateX(-50%);padding:12px 24px;background:#46d369;color:#fff;border-radius:6px;font-weight:600;z-index:9999;opacity:0;transition:opacity .3s';
+            document.body.appendChild(t);
+        }
+        t.textContent = msg;
+        t.style.opacity = '1';
+        setTimeout(() => { t.style.opacity = '0'; }, 2500);
+    }
+    function addToList(titleId) {
+        fetch('/api/my-list/' + titleId, { method: 'POST' })
+            .then(r => r.json())
+            .then(data => {
+                if (data.status === 'added') showToast('Добавлено в мой список!');
+                else if (data.status === 'already_exists') showToast('Уже в списке!');
+            })
+            .catch(() => showToast('Ошибка'));
+    }
+</script>
+</body>
+</html>

@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Админка — Тайтлы</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #141414;
+            color: #e5e5e5;
+            min-height: 100vh;
+        }
+        a { color: inherit; text-decoration: none; }
+        .navbar {
+            position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 0 4%; height: 64px;
+            background: rgba(20,20,20,0.95); backdrop-filter: blur(12px);
+        }
+        .navbar-brand { font-size: 1.5rem; font-weight: 800; color: #e50914; }
+        .navbar-links { display: flex; gap: 16px; font-size: 0.9rem; }
+        .navbar-links a { color: #b3b3b3; }
+        .navbar-links a:hover { color: #fff; }
+        .page {
+            padding: 80px 4% 40px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .page-header {
+            display: flex; justify-content: space-between; align-items: center;
+            margin-bottom: 20px;
+        }
+        .page-title { font-size: 1.6rem; font-weight: 700; }
+        table {
+            width: 100%; border-collapse: collapse;
+            background: #181818; border-radius: 6px; overflow: hidden;
+        }
+        th, td {
+            padding: 10px 12px; font-size: 0.85rem;
+            border-bottom: 1px solid #262626;
+        }
+        th { text-align: left; background: #202020; font-weight: 600; color: #b3b3b3; }
+        tr:hover td { background: #1f1f1f; }
+        .badge {
+            display: inline-block; padding: 2px 8px; border-radius: 999px;
+            font-size: 0.7rem;
+        }
+        .badge-film { background: rgba(229,9,20,0.2); color: #ff757e; }
+        .badge-series { background: rgba(84,185,197,0.2); color: #9be1ff; }
+        .btn {
+            display: inline-flex; align-items: center; justify-content: center;
+            padding: 6px 10px; border-radius: 4px; font-size: 0.8rem;
+            border: none; cursor: pointer;
+        }
+        .btn-primary { background: #e50914; color: #fff; }
+        .btn-primary:hover { background: #f40612; }
+        .btn-outline { background: transparent; color: #e5e5e5; border: 1px solid #555; }
+        .btn-outline:hover { border-color: #fff; }
+        .btn-danger { background: transparent; color: #ff8080; border: 1px solid rgba(229,9,20,0.6); }
+        .btn-danger:hover { background: rgba(229,9,20,0.15); }
+        .actions { display: flex; gap: 6px; }
+        .muted { color: #777; font-size: 0.8rem; margin-top: 4px; }
+        .alert {
+            animation: slideIn 0.3s ease-out;
+        }
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @media (max-width: 768px) {
+            .navbar { padding: 0 3%; gap: 12px; }
+            .navbar-brand { font-size: 1.3rem; }
+            .navbar-links { font-size: 0.8rem; gap: 12px; }
+            .page { padding: 70px 3% 30px; }
+            .page-header { flex-direction: column; align-items: flex-start; gap: 12px; }
+            table { font-size: 0.75rem; }
+            th, td { padding: 8px; }
+            .actions { flex-direction: column; }
+            .btn { width: 100%; }
+        }
+        @media (max-width: 480px) {
+            table { display: block; overflow-x: auto; }
+            th:nth-child(4), td:nth-child(4),
+            th:nth-child(5), td:nth-child(5),
+            th:nth-child(6), td:nth-child(6) { display: none; }
+        }
+    </style>
+</head>
+<body>
+<nav class="navbar">
+    <div style="display:flex;align-items:center;gap:24px;">
+        <a href="/" class="navbar-brand">NETCLONE</a>
+        <div class="navbar-links">
+            <a href="/">На сайт</a>
+            <a href="/admin" style="color:#fff;">Админка</a>
+        </div>
+    </div>
+    <div class="navbar-links">
+        <span class="muted">Только для роли ADMIN</span>
+    </div>
+</nav>
+
+<main class="page">
+    <div th:if="${message}" class="alert" style="margin-bottom:16px;padding:12px;background:rgba(84,197,116,0.2);color:#7cf29b;border-radius:6px;">
+        <span th:text="${message}">Сообщение</span>
+    </div>
+    <div class="page-header">
+        <h1 class="page-title">Тайтлы</h1>
+        <a href="/admin/titles/new" class="btn btn-primary">+ Добавить тайтл</a>
+    </div>
+
+    <table>
+        <thead>
+        <tr>
+            <th>ID</th>
+            <th>Название</th>
+            <th>Тип</th>
+            <th>Год</th>
+            <th>Рейтинг</th>
+            <th>Популярность</th>
+            <th>Флаги</th>
+            <th></th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="t : ${titles}">
+            <td th:text="${t.id}">1</td>
+            <td th:text="${t.name}">Название</td>
+            <td>
+                <span th:if="${t.type.name() == 'FILM'}" class="badge badge-film">Фильм</span>
+                <span th:if="${t.type.name() == 'SERIES'}" class="badge badge-series">Сериал</span>
+            </td>
+            <td th:text="${t.year}">2020</td>
+            <td th:text="${t.rating}">8.5</td>
+            <td th:text="${t.popularityScore}">90</td>
+            <td>
+                <span th:if="${t.isFeatured}" class="badge" style="background:rgba(84,197,116,0.2);color:#7cf29b;">Hero</span>
+                <span th:if="${t.isTop10}" class="badge" style="background:rgba(255,215,0,0.15);color:#ffd700;">Top10</span>
+            </td>
+            <td>
+                <div class="actions">
+                    <a th:href="@{'/admin/titles/' + ${t.id} + '/edit'}" class="btn btn-outline">Редакт.</a>
+                    <form th:action="@{'/admin/titles/' + ${t.id} + '/delete'}" method="post"
+                          onsubmit="return confirm('Удалить тайтл?');">
+                        <button type="submit" class="btn btn-danger">Удалить</button>
+                    </form>
+                </div>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+</main>
+</body>
+</html>
+
